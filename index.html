@@ -1,0 +1,605 @@
+
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Al-Sat — Azərbaycanda məhsul al və sat.">
+  <meta name="keywords" content="al sat, elanlar, Azərbaycan, alış satış">
+  <meta name="author" content="Al-Sat">
+  <title>Al-Sat — Al. Sat. Qazan.</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+
+  <header class="header">
+    <div class="header-container">
+
+      <a href="#" class="logo">
+        <span>AL</span>-SAT
+      </a>
+
+      <nav class="navigation">
+        <a href="#home">Ana səhifə</a>
+        <a href="#categories">Kateqoriyalar</a>
+        <a href="#listings">Elanlar</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="loginOpen" class="btn btn-outline">
+          Daxil ol
+        </button>
+
+        <button id="registerOpen" class="btn btn-primary">
+          Qeydiyyat
+        </button>
+
+        <button id="profileOpen" class="btn btn-outline" hidden>
+          Profilim
+        </button>
+
+        <button id="logoutButton" class="btn btn-danger" hidden>
+          Çıxış
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN -->
+
+  <main>
+
+    <!-- HERO -->
+
+    <section id="home" class="hero">
+
+      <div class="hero-content">
+
+        <p class="hero-label">
+          AL-SAT MARKETPLACE
+        </p>
+
+        <h1>
+          Al. Sat. <span>Qazan.</span>
+        </h1>
+
+        <p>
+          Axtardığın məhsulları tap,
+          öz elanını yerləşdir və alış-verişə başla.
+        </p>
+
+        <a href="#listings" class="btn btn-primary">
+          Elanlara bax
+        </a>
+
+      </div>
+
+    </section>
+
+    <!-- SEARCH -->
+
+    <section class="search-section">
+
+      <h2>Məhsul axtarın</h2>
+
+      <div class="search-container">
+
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Məsələn: Telefon, kompüter..."
+          maxlength="100"
+        >
+
+        <button id="searchButton" class="btn btn-primary">
+          Axtar
+        </button>
+
+      </div>
+
+      <div class="filter-container">
+
+        <select id="categoryFilter">
+          <option value="">Bütün kateqoriyalar</option>
+          <option value="Elektronika">Elektronika</option>
+          <option value="Telefonlar">Telefonlar</option>
+          <option value="Kompüterlər">Kompüterlər</option>
+          <option value="Geyim">Geyim</option>
+          <option value="Nəqliyyat">Nəqliyyat</option>
+          <option value="Ev və bağ">Ev və bağ</option>
+          <option value="İdman">İdman</option>
+          <option value="Digər">Digər</option>
+        </select>
+
+        <select id="sortFilter">
+          <option value="new">Əvvəlcə yenilər</option>
+          <option value="old">Əvvəlcə köhnələr</option>
+          <option value="cheap">Əvvəlcə ucuz</option>
+          <option value="expensive">Əvvəlcə bahalı</option>
+        </select>
+
+        <input
+          type="number"
+          id="minPrice"
+          placeholder="Min qiymət"
+          min="0"
+        >
+
+        <input
+          type="number"
+          id="maxPrice"
+          placeholder="Max qiymət"
+          min="0"
+        >
+
+        <button id="applyFilters" class="btn btn-primary">
+          Filtrlə
+        </button>
+
+        <button id="resetFilters" class="btn btn-outline">
+          Sıfırla
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- CATEGORIES -->
+
+    <section id="categories" class="categories-section">
+
+      <h2>Kateqoriyalar</h2>
+
+      <div class="categories-grid">
+
+        <button class="category-card" data-category="Elektronika">
+          <span>📱</span>
+          <strong>Elektronika</strong>
+        </button>
+
+        <button class="category-card" data-category="Telefonlar">
+          <span>📲</span>
+          <strong>Telefonlar</strong>
+        </button>
+
+        <button class="category-card" data-category="Kompüterlər">
+          <span>💻</span>
+          <strong>Kompüterlər</strong>
+        </button>
+
+        <button class="category-card" data-category="Geyim">
+          <span>👕</span>
+          <strong>Geyim</strong>
+        </button>
+
+        <button class="category-card" data-category="Nəqliyyat">
+          <span>🚗</span>
+          <strong>Nəqliyyat</strong>
+        </button>
+
+        <button class="category-card" data-category="Ev və bağ">
+          <span>🏠</span>
+          <strong>Ev və bağ</strong>
+        </button>
+
+        <button class="category-card" data-category="İdman">
+          <span>⚽</span>
+          <strong>İdman</strong>
+        </button>
+
+        <button class="category-card" data-category="Digər">
+          <span>📦</span>
+          <strong>Digər</strong>
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- CREATE LISTING -->
+
+    <section id="createListing" class="create-section" hidden>
+
+      <h2>Yeni elan yerləşdir</h2>
+
+      <form id="listingForm">
+
+        <label for="listingTitle">
+          Məhsulun adı
+        </label>
+
+        <input
+          type="text"
+          id="listingTitle"
+          maxlength="100"
+          required
+          placeholder="Məhsulun adını yazın"
+        >
+
+        <label for="listingDescription">
+          Məhsul haqqında məlumat
+        </label>
+
+        <textarea
+          id="listingDescription"
+          maxlength="3000"
+          required
+          placeholder="Məhsulun vəziyyətini və xüsusiyyətlərini yazın"
+        ></textarea>
+
+        <label for="listingPrice">
+          Qiymət (AZN)
+        </label>
+
+        <input
+          type="number"
+          id="listingPrice"
+          min="0"
+          max="999999999"
+          step="0.01"
+          required
+          placeholder="Məhsulun qiyməti"
+        >
+
+        <label for="listingCategory">
+          Kateqoriya
+        </label>
+
+        <select id="listingCategory" required>
+          <option value="">Kateqoriya seçin</option>
+          <option value="Elektronika">Elektronika</option>
+          <option value="Telefonlar">Telefonlar</option>
+          <option value="Kompüterlər">Kompüterlər</option>
+          <option value="Geyim">Geyim</option>
+          <option value="Nəqliyyat">Nəqliyyat</option>
+          <option value="Ev və bağ">Ev və bağ</option>
+          <option value="İdman">İdman</option>
+          <option value="Digər">Digər</option>
+        </select>
+
+        <label for="listingCondition">
+          Məhsulun vəziyyəti
+        </label>
+
+        <select id="listingCondition" required>
+          <option value="new">Yeni</option>
+          <option value="used">İşlənmiş</option>
+        </select>
+
+        <label for="listingImages">
+          Məhsulun şəkilləri
+        </label>
+
+        <input
+          type="file"
+          id="listingImages"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          required
+        >
+
+        <p class="form-hint">
+          Maksimum 5 şəkil, hər biri 5 MB-dan kiçik olmalıdır.
+        </p>
+
+        <button type="submit" class="btn btn-primary">
+          Elanı yerləşdir
+        </button>
+
+        <p id="listingMessage" class="message"></p>
+
+      </form>
+
+    </section>
+
+    <!-- LISTINGS -->
+
+    <section id="listings" class="listings-section">
+
+      <div class="section-heading">
+
+        <h2>Bütün elanlar</h2>
+
+        <span id="listingCount">
+          0 elan
+        </span>
+
+      </div>
+
+      <div id="listingsContainer" class="listings-grid">
+
+        <p class="loading-message">
+          Elanlar yüklənir...
+        </p>
+
+      </div>
+
+      <button id="loadMoreButton" class="btn btn-outline" hidden>
+        Daha çox göstər
+      </button>
+
+    </section>
+
+    <!-- FAVORITES -->
+
+    <section id="favoritesSection" class="favorites-section" hidden>
+
+      <h2>Seçilmiş elanlar</h2>
+
+      <div id="favoritesContainer" class="listings-grid"></div>
+
+    </section>
+
+    <!-- PROFILE -->
+
+    <section id="profileSection" class="profile-section" hidden>
+
+      <h2>Şəxsi kabinet</h2>
+
+      <div class="profile-card">
+
+        <img
+          id="profileAvatar"
+          src="assets/logo.png"
+          alt="Profil şəkli"
+        >
+
+        <h3 id="profileUsername">
+          İstifadəçi
+        </h3>
+
+        <p id="profileEmail"></p>
+
+        <input
+          type="text"
+          id="editFullName"
+          maxlength="80"
+          placeholder="Ad və soyad"
+        >
+
+        <input
+          type="text"
+          id="editUsername"
+          maxlength="30"
+          placeholder="İstifadəçi adı"
+        >
+
+        <input
+          type="file"
+          id="avatarInput"
+          accept="image/jpeg,image/png,image/webp"
+        >
+
+        <button id="saveProfile" class="btn btn-primary">
+          Profili yadda saxla
+        </button>
+
+      </div>
+
+      <h3>Mənim elanlarım</h3>
+
+      <div id="myListingsContainer" class="listings-grid"></div>
+
+    </section>
+
+    <!-- MESSAGES -->
+
+    <section id="messagesSection" class="messages-section" hidden>
+
+      <h2>Mesajlarım</h2>
+
+      <div class="messages-layout">
+
+        <div id="conversationsContainer">
+          Söhbətləriniz burada görünəcək.
+        </div>
+
+        <div class="chat-window">
+
+          <div id="chatHeader">
+            Söhbət seçin
+          </div>
+
+          <div id="chatMessages"></div>
+
+          <form id="messageForm">
+
+            <input
+              type="text"
+              id="messageInput"
+              maxlength="3000"
+              placeholder="Mesajınızı yazın..."
+              required
+            >
+
+            <button type="submit" class="btn btn-primary">
+              Göndər
+            </button>
+
+          </form>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ADMIN -->
+
+    <section id="adminSection" class="admin-section" hidden>
+
+      <h2>Admin paneli</h2>
+
+      <div class="admin-stats">
+
+        <div class="stat-card">
+          <h3>Elanlar</h3>
+          <p id="adminListingCount">0</p>
+        </div>
+
+        <div class="stat-card">
+          <h3>Şikayətlər</h3>
+          <p id="adminReportCount">0</p>
+        </div>
+
+      </div>
+
+      <h3>Şikayətlərin idarə edilməsi</h3>
+
+      <div id="adminReports"></div>
+
+      <h3>Elanların idarə edilməsi</h3>
+
+      <div id="adminListings"></div>
+
+    </section>
+
+  </main>
+
+  <!-- AUTH MODAL -->
+
+  <div id="authModal" class="modal" hidden>
+
+    <div class="modal-content">
+
+      <button id="closeAuth" class="modal-close">
+        ✕
+      </button>
+
+      <h2 id="authTitle">
+        Hesab
+      </h2>
+
+      <form id="authForm">
+
+        <input
+          type="text"
+          id="authUsername"
+          placeholder="İstifadəçi adı"
+          maxlength="30"
+          hidden
+        >
+
+        <input
+          type="email"
+          id="authEmail"
+          placeholder="E-poçt"
+          required
+        >
+
+        <input
+          type="password"
+          id="authPassword"
+          placeholder="Şifrə"
+          minlength="8"
+          required
+        >
+
+        <button type="submit" id="authSubmit" class="btn btn-primary">
+          Daxil ol
+        </button>
+
+      </form>
+
+      <button id="switchAuth" class="text-button">
+        Hesabınız yoxdur? Qeydiyyat
+      </button>
+
+      <p id="authMessage" class="message"></p>
+
+    </div>
+
+  </div>
+
+  <!-- PRODUCT DETAILS MODAL -->
+
+  <div id="productModal" class="modal" hidden>
+
+    <div class="modal-content product-details">
+
+      <button id="closeProduct" class="modal-close">
+        ✕
+      </button>
+
+      <div id="productDetailsContent"></div>
+
+    </div>
+
+  </div>
+
+  <!-- REPORT MODAL -->
+
+  <div id="reportModal" class="modal" hidden>
+
+    <div class="modal-content">
+
+      <button id="closeReport" class="modal-close">
+        ✕
+      </button>
+
+      <h2>Elan haqqında şikayət</h2>
+
+      <form id="reportForm">
+
+        <select id="reportReason" required>
+          <option value="">Səbəb seçin</option>
+          <option value="Yanlış məlumat">Yanlış məlumat</option>
+          <option value="Saxta elan">Saxta elan</option>
+          <option value="Uyğunsuz məzmun">Uyğunsuz məzmun</option>
+          <option value="Digər">Digər</option>
+        </select>
+
+        <textarea
+          id="reportDescription"
+          maxlength="1000"
+          placeholder="Əlavə məlumat"
+        ></textarea>
+
+        <button type="submit" class="btn btn-primary">
+          Şikayəti göndər
+        </button>
+
+      </form>
+
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+
+  <footer class="footer">
+
+    <div class="footer-content">
+
+      <h2>AL-SAT</h2>
+
+      <p>Al. Sat. Qazan.</p>
+
+      <nav>
+        <a href="#home">Ana səhifə</a>
+        <a href="#categories">Kateqoriyalar</a>
+        <a href="#listings">Elanlar</a>
+      </nav>
+
+      <p>
+        © 2026 Al-Sat. Bütün hüquqlar qorunur.
+      </p>
+
+    </div>
+
+  </footer>
+
+  <div id="notification" class="notification" hidden></div>
+
+</body>
+</html>
