@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Al-Sat — al və sat. Məhsullarını paylaş, axtar və tap.">
+  <title>Al-Sat — Al və sat</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .topbar-inner {
+      max-width: 1100px;
+      margin: auto;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand { font-size: 27px; font-weight: 800; color: var(--primary); }
+    .brand span { color: var(--text); }
+    .tagline { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .container { max-width: 1100px; margin: 24px auto; padding: 0 18px; }
+    .hero {
+      background: linear-gradient(120deg, #1d4ed8, #60a5fa);
+      color: white;
+      border-radius: 22px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(25px, 5vw, 38px); }
+    .hero p { margin: 0; line-height: 1.5; opacity: .95; }
+    .search-row { display: flex; gap: 10px; margin: 18px 0 12px; }
+    .search-row input {
+      flex: 1; min-width: 0; padding: 14px 15px; border: 1px solid var(--border);
+      border-radius: 12px; background: white;
+    }
+    .btn {
+      border: 0; border-radius: 12px; padding: 12px 16px;
+      background: var(--primary); color: white; font-weight: 700;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn.secondary { background: #e8efff; color: var(--primary); }
+    .btn.danger { background: #fee2e2; color: var(--danger); }
+    .filters {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      margin: 14px 0 20px;
+    }
+    .filters select {
+      border: 1px solid var(--border); border-radius: 10px; padding: 11px;
+      background: white; color: var(--text);
+    }
+    .category-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    .category {
+      border: 1px solid #dbe4f5; background: white; color: #344054;
+      padding: 9px 13px; border-radius: 999px; font-weight: 600;
+    }
+    .category.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .section-title {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; margin: 22px 0 14px;
+    }
+    .section-title h2 { margin: 0; font-size: 22px; }
+    .count { color: var(--muted); font-size: 13px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+    }
+    .product {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column;
+      min-width: 0;
+    }
+    .product-image {
+      height: 180px; background: #e9eef8; display: flex; align-items: center;
+      justify-content: center; overflow: hidden; color: #8792a7; font-size: 14px;
+    }
+    .product-image img { width: 100%; height: 100%; object-fit: cover; }
+    .product-body { padding: 14px; display: flex; flex-direction: column; flex: 1; }
+    .product h3 { margin: 0 0 8px; font-size: 17px; overflow-wrap: anywhere; }
+    .price { color: var(--primary); font-size: 21px; font-weight: 800; margin-bottom: 8px; }
+    .description { color: var(--muted); font-size: 14px; line-height: 1.45; flex: 1; overflow-wrap: anywhere; }
+    .meta { color: #98a2b3; font-size: 12px; margin: 12px 0; }
+    .product-actions { display: flex; justify-content: flex-end; }
+    .empty {
+      grid-column: 1 / -1; padding: 35px 15px; text-align: center;
+      background: white; border: 1px dashed #cbd5e1; border-radius: var(--radius);
+      color: var(--muted);
+    }
+    .panel {
+      background: white; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; margin-top: 26px;
+    }
+    .panel h2 { margin: 0 0 16px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 13px; font-weight: 700; }
+    .field input, .field textarea, .field select {
+      width: 100%; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; background: #fff;
+    }
+    .field textarea { min-height: 90px; resize: vertical; }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .notice {
+      background: #fff7e6; border: 1px solid #f4d28b; color: #754c00;
+      padding: 12px 14px; border-radius: 12px; font-size: 13px; line-height: 1.5;
+      margin-top: 18px;
+    }
+    footer { text-align: center; color: var(--muted); padding: 28px 15px; font-size: 13px; }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero { padding: 22px; }
+    }
+    @media (max-width: 520px) {
+      .topbar-inner { padding: 12px 14px; }
+      .container { padding: 0 13px; margin-top: 16px; }
+      .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .product-image { height: 135px; }
+      .product-body { padding: 11px; }
+      .product h3 { font-size: 15px; }
+      .price { font-size: 18px; }
+      .search-row { flex-direction: column; }
+      .search-row .btn { width: 100%; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="brand">Al<span>-Sat</span></div>
+        <div class="tagline">Al və sat — axtardığını tap</div>
+      </div>
+      <a class="btn" href="#elan-elave-et" style="text-decoration:none">+ Elan yerləşdir</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Al-Sat-a xoş gəlmisən!</h1>
+      <p>Məhsulları axtar, elanlara bax və öz elanını paylaş.</p>
+    </section>
+
+    <div class="search-row">
+      <input id="searchInput" type="search" placeholder="Məhsul axtar..." aria-label="Məhsul axtar">
+      <button class="btn" id="searchButton" type="button">Axtar</button>
+    </div>
+
+    <div class="category-list" id="categoryList">
+      <button class="category active" data-category="Hamısı">Hamısı</button>
+      <button class="category" data-category="Telefon">Telefon</button>
+      <button class="category" data-category="Kompüter">Kompüter</button>
+      <button class="category" data-category="Oyun">Oyun</button>
+      <button class="category" data-category="Geyim">Geyim</button>
+      <button class="category" data-category="Digər">Digər</button>
+    </div>
+
+    <div class="filters">
+      <label for="sortSelect"><strong>Sıralama:</strong></label>
+      <select id="sortSelect">
+        <option value="default">Standart sıralama</option>
+        <option value="cheap">Əvvəlcə ucuz</option>
+        <option value="expensive">Əvvəlcə bahalı</option>
+        <option value="newest">Əvvəlcə yenilər</option>
+        <option value="oldest">Əvvəlcə köhnələr</option>
+      </select>
+    </div>
+
+    <section>
+      <div class="section-title">
+        <h2>Elanlar</h2>
+        <span class="count" id="resultCount"></span>
+      </div>
+      <div class="grid" id="elanlar"></div>
+    </section>
+
+    <section class="panel" id="elan-elave-et">
+      <h2>Yeni elan yerləşdir</h2>
+      <form id="listingForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="productName">Məhsulun adı</label>
+            <input id="productName" maxlength="60" required placeholder="Məsələn: Telefon">
+          </div>
+          <div class="field">
+            <label for="productPrice">Qiymət (AZN)</label>
+            <input id="productPrice" type="number" min="0.01" max="10000000" step="0.01" required placeholder="350">
+          </div>
+          <div class="field">
+            <label for="productCategory">Kateqoriya</label>
+            <select id="productCategory" required>
+              <option value="Telefon">Telefon</option>
+              <option value="Kompüter">Kompüter</option>
+              <option value="Oyun">Oyun</option>
+              <option value="Geyim">Geyim</option>
+              <option value="Digər">Digər</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="productImage">Məhsulun şəkli</label>
+            <input id="productImage" type="file" accept="image/jpeg,image/png,image/webp">
+          </div>
+          <div class="field full">
+            <label for="productDescription">Məlumat</label>
+            <textarea id="productDescription" maxlength="500" required placeholder="Məhsul haqqında qısa məlumat yaz..."></textarea>
+          </div>
+          <div class="field full">
+            <button class="btn" type="submit">Elanı əlavə et</button>
+            <span class="hint">Demo versiyada elanlar yalnız bu brauzerdə və bu cihazda saxlanılır. Şəkil maksimum 1 MB olmalıdır.</span>
+          </div>
+        </div>
+      </form>
+      <div class="notice">
+        <strong>Vacib:</strong> Bu, Al-Sat-ın nümayiş/prototip versiyasıdır. Elanlar hazırda yalnız bu cihazın brauzerində saxlanılır. Hamının elan yerləşdirə biləcəyi ictimai platforma üçün ayrıca server, onlayn verilənlər bazası, istifadəçi hesabları, təhlükəsizlik və hosting qurulmalıdır.
+      </div>
+    </section>
+  </main>
+
+  <footer>© <span id="year"></span> Al-Sat. Bütün hüquqlar qorunur.</footer>
+
+  <script>
+    "use strict";
+
+    const STORAGE_KEY = "alSatElanlari_v2";
+    const sampleListings = [
+      {
+        id: "sample-1", ad: "Smartfon", qiymet: 350,
+        melumat: "Yaxşı vəziyyətdə telefon. Nümayiş üçün nümunə elandır.",
+        kateqoriya: "Telefon", sekil: "", tarix: Date.now() - 1000 * 60 * 60 * 24
+      },
+      {
+        id: "sample-2", ad: "Noutbuk", qiymet: 850,
+        melumat: "Gündəlik istifadə üçün noutbuk. Nümayiş üçün nümunə elandır.",
+        kateqoriya: "Kompüter", sekil: "", tarix: Date.now() - 1000 * 60 * 60 * 8
+      },
+      {
+        id: "sample-3", ad: "Oyun pultu", qiymet: 65,
+        melumat: "Oyun aksesuarı. Nümayiş üçün nümunə elandır.",
+        kateqoriya: "Oyun", sekil: "", tarix: Date.now() - 1000 * 60 * 30
+      }
+    ];
+
+    const searchInput = document.getElementById("searchInput");
+    const sortSelect = document.getElementById("sortSelect");
+    const listingsContainer = document.getElementById("elanlar");
+    const resultCount = document.getElementById("resultCount");
+    const listingForm = document.getElementById("listingForm");
+    let activeCategory = "Hamısı";
+    let listings = loadListings();
+
+    function loadListings() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === null) return [...sampleListings];
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : [...sampleListings];
+      } catch (error) {
+        console.error("Elanlar oxunmadı:", error);
+        return [...sampleListings];
+      }
+    }
+
+    function saveListings() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(listings));
+        return true;
+      } catch (error) {
+        alert("Yaddaş dolu ola bilər. Şəkli kiçilt və yenidən yoxla.");
+        console.error("Elanlar saxlanmadı:", error);
+        return false;
+      }
+    }
+
+    function formatPrice(value) {
+      return new Intl.NumberFormat("az-AZ", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+      }).format(value) + " AZN";
+    }
+
+    function formatDate(timestamp) {
+      return new Date(timestamp).toLocaleDateString("az-AZ");
+    }
+
+    function createElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function renderListings() {
+      const query = searchInput.value.trim().toLocaleLowerCase("az");
+      let filtered = listings.filter(item => {
+        const matchesText =
+          item.ad.toLocaleLowerCase("az").includes(query) ||
+          item.melumat.toLocaleLowerCase("az").includes(query);
+        const matchesCategory =
+          activeCategory === "Hamısı" || item.kateqoriya === activeCategory;
+        return matchesText && matchesCategory;
+      });
+
+      const sortMode = sortSelect.value;
+      if (sortMode === "cheap") filtered.sort((a, b) => a.qiymet - b.qiymet);
+      if (sortMode === "expensive") filtered.sort((a, b) => b.qiymet - a.qiymet);
+      if (sortMode === "newest") filtered.sort((a, b) => b.tarix - a.tarix);
+      if (sortMode === "oldest") filtered.sort((a, b) => a.tarix - b.tarix);
+
+      listingsContainer.replaceChildren();
+      resultCount.textContent = filtered.length + " elan";
+
+      if (filtered.length === 0) {
+        const empty = createElement("div", "empty", "Axtarışa uyğun elan tapılmadı.");
+        listingsContainer.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = createElement("article", "product");
+        const imageBox = createElement("div", "product-image");
+        if (item.sekil) {
+          const img = document.createElement("img");
+          img.src = item.sekil;
+          img.alt = item.ad;
+          img.loading = "lazy";
+          imageBox.appendChild(img);
+        } else {
+          imageBox.textContent = "Şəkil əlavə edilməyib";
+        }
+
+        const body = createElement("div", "product-body");
+        body.appendChild(createElement("h3", "", item.ad));
+        body.appendChild(createElement("div", "price", formatPrice(item.qiymet)));
+        body.appendChild(createElement("p", "description", item.melumat));
+        body.appendChild(createElement("div", "meta", item.kateqoriya + " · " + formatDate(item.tarix)));
+
+        const actions = createElement("div", "product-actions");
+        if (!String(item.id).startsWith("sample-")) {
+          const deleteButton = createElement("button", "btn danger", "Sil");
+          deleteButton.type = "button";
+          deleteButton.addEventListener("click", () => deleteListing(item.id));
+          actions.appendChild(deleteButton);
+        } else {
+          actions.appendChild(createElement("span", "hint", "Nümunə elan"));
+        }
+        body.appendChild(actions);
+        card.append(imageBox, body);
+        listingsContainer.appendChild(card);
+      });
+    }
+
+    function deleteListing(id) {
+      const confirmed = confirm("Bu elanı silmək istəyirsən?");
+      if (!confirmed) return;
+      listings = listings.filter(item => item.id !== id);
+      if (saveListings()) renderListings();
+    }
+
+    function readImage(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve("");
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+        if (!allowedTypes.includes(file.type)) {
+          reject(new Error("Yalnız JPG, PNG və ya WEBP şəkli seç."));
+          return;
+        }
+        if (file.size > 1024 * 1024) {
+          reject(new Error("Şəkil 1 MB-dan kiçik olmalıdır."));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("Şəkil oxuna bilmədi."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    listingForm.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const ad = document.getElementById("productName").value.trim();
+      const qiymet = Number(document.getElementById("productPrice").value);
+      const melumat = document.getElementById("productDescription").value.trim();
+      const kateqoriya = document.getElementById("productCategory").value;
+      const imageFile = document.getElementById("productImage").files[0];
+
+      if (!ad || !melumat || !Number.isFinite(qiymet) || qiymet <= 0) {
+        alert("Bütün vacib xanaları düzgün doldur.");
+        return;
+      }
+
+      try {
+        const sekil = await readImage(imageFile);
+        const newListing = {
+          id: "user-" + Date.now() + "-" + Math.random().toString(16).slice(2),
+          ad, qiymet, melumat, kateqoriya, sekil, tarix: Date.now()
+        };
+        listings.unshift(newListing);
+        if (saveListings()) {
+          listingForm.reset();
+          activeCategory = "Hamısı";
+          document.querySelectorAll(".category").forEach(button => {
+            button.classList.toggle("active", button.dataset.category === "Hamısı");
+          });
+          searchInput.value = "";
+          sortSelect.value = "newest";
+          renderListings();
+          alert("Elan əlavə edildi!");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          listings = listings.filter(item => item.id !== newListing.id);
+        }
+      } catch (error) {
+        alert(error.message || "Elan əlavə edilərkən xəta baş verdi.");
+      }
+    });
+
+    document.getElementById("categoryList").addEventListener("click", event => {
+      const button = event.target.closest("button[data-category]");
+      if (!button) return;
+      activeCategory = button.dataset.category;
+      document.querySelectorAll(".category").forEach(item => {
+        item.classList.toggle("active", item === button);
+      });
+      renderListings();
+    });
+
+    searchInput.addEventListener("input", renderListings);
+    document.getElementById("searchButton").addEventListener("click", renderListings);
+    sortSelect.addEventListener("change", renderListings);
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    renderListings();
+  </script>
+</body>
+</html>
